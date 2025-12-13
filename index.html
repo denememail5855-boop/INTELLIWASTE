@@ -1,0 +1,1116 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>IntelliWaste — Prototype UI</title>
+  <style>
+    :root{
+      --bg:#0b0c10;
+      --panel:#11131a;
+      --panel2:#0e1016;
+      --text:#e9edf5;
+      --muted:#a9b1c3;
+      --accent:#d6ff00;
+      --accent2:#67e8f9;
+      --danger:#ff3b3b;
+      --ok:#21f39b;
+      --stroke:rgba(255,255,255,.08);
+      --shadow: 0 24px 80px rgba(0,0,0,.55);
+      --radius: 18px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      background: radial-gradient(1200px 600px at 20% -10%, rgba(214,255,0,.10), transparent 60%),
+                  radial-gradient(900px 500px at 95% 0%, rgba(103,232,249,.10), transparent 55%),
+                  var(--bg);
+      color:var(--text);
+      overflow-x:hidden;
+    }
+
+    .app{
+      min-height:100%;
+      display:flex;
+      flex-direction:column;
+    }
+
+    header{
+      position:sticky;
+      top:0;
+      z-index:20;
+      backdrop-filter: blur(14px);
+      background: linear-gradient(to bottom, rgba(11,12,16,.75), rgba(11,12,16,.45));
+      border-bottom:1px solid var(--stroke);
+    }
+
+    .topbar{
+      max-width:1180px;
+      margin:0 auto;
+      padding:14px 18px;
+      display:flex;
+      align-items:center;
+      gap:14px;
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      min-width:240px;
+    }
+    .logo{
+      width:38px;height:38px;border-radius:12px;
+      background: linear-gradient(135deg, rgba(214,255,0,.95), rgba(103,232,249,.65));
+      box-shadow: 0 12px 40px rgba(214,255,0,.18);
+    }
+    .brand h1{
+      margin:0;
+      font-size:14px;
+      letter-spacing:.2px;
+      line-height:1.2;
+    }
+    .brand .sub{
+      margin:0;
+      font-size:12px;
+      color:var(--muted);
+      letter-spacing:.2px;
+    }
+
+    .nav{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      margin-left:auto;
+    }
+
+    .tab{
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,.03);
+      color:var(--text);
+      padding:10px 12px;
+      border-radius:14px;
+      cursor:pointer;
+      display:flex;
+      gap:10px;
+      align-items:center;
+      transition: transform .18s ease, background .18s ease, border-color .18s ease;
+      user-select:none;
+    }
+    .tab:hover{transform: translateY(-1px); background: rgba(255,255,255,.05);}
+    .tab[aria-selected="true"]{
+      border-color: rgba(214,255,0,.35);
+      box-shadow: 0 0 0 4px rgba(214,255,0,.08);
+      background: rgba(214,255,0,.08);
+    }
+    .pill{
+      font-size:11px;
+      padding:4px 8px;
+      border-radius:999px;
+      background: rgba(255,255,255,.06);
+      border:1px solid var(--stroke);
+      color:var(--muted);
+    }
+    .pill.ok{ color: rgba(33,243,155,.9); border-color: rgba(33,243,155,.18); background: rgba(33,243,155,.08);}
+    .pill.warn{ color: rgba(214,255,0,.95); border-color: rgba(214,255,0,.18); background: rgba(214,255,0,.08);}
+
+    main{
+      max-width:1180px;
+      width:100%;
+      margin:0 auto;
+      padding:18px;
+      flex:1;
+    }
+
+    .views{
+      position:relative;
+      min-height: calc(100vh - 88px);
+    }
+
+    .view{
+      position:absolute;
+      inset:0;
+      opacity:0;
+      pointer-events:none;
+      transform: translateY(12px);
+    }
+    .view.active{
+      opacity:1;
+      pointer-events:auto;
+      transform:none;
+    }
+
+    /* animated transitions */
+    .view.enter{
+      animation: enter .42s cubic-bezier(.2,.9,.2,1) forwards;
+    }
+    .view.leave{
+      animation: leave .32s cubic-bezier(.4,0,.2,1) forwards;
+    }
+    @keyframes enter{
+      from{opacity:0; transform: translateY(18px) scale(.99); filter: blur(6px);}
+      to{opacity:1; transform: translateY(0) scale(1); filter: blur(0);}
+    }
+    @keyframes leave{
+      from{opacity:1; transform: translateY(0) scale(1); filter: blur(0);}
+      to{opacity:0; transform: translateY(-6px) scale(.995); filter: blur(6px);}
+    }
+    @media (prefers-reduced-motion: reduce){
+      .view.enter,.view.leave{animation:none}
+      .tab{transition:none}
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1.6fr .9fr;
+      gap:14px;
+      align-items:start;
+    }
+    @media (max-width: 980px){
+      .grid{grid-template-columns:1fr}
+      .brand{min-width:unset}
+    }
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      border:1px solid var(--stroke);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .card .hd{
+      padding:14px 14px 12px 14px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      border-bottom:1px solid var(--stroke);
+      background: linear-gradient(180deg, rgba(255,255,255,.03), transparent);
+    }
+    .card .hd h2{
+      margin:0;
+      font-size:13px;
+      letter-spacing:.2px;
+    }
+    .card .bd{ padding:14px; }
+
+    .btn{
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,.04);
+      color:var(--text);
+      padding:10px 12px;
+      border-radius:14px;
+      cursor:pointer;
+      transition: transform .18s ease, background .18s ease, border-color .18s ease;
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      user-select:none;
+    }
+    .btn:hover{transform: translateY(-1px); background: rgba(255,255,255,.06);}
+    .btn.primary{
+      border-color: rgba(214,255,0,.28);
+      background: rgba(214,255,0,.10);
+      box-shadow: 0 0 0 4px rgba(214,255,0,.06);
+    }
+    .btn.ghost{background:transparent}
+
+    .row{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+    .muted{color:var(--muted)}
+    .kpi{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:10px;
+      margin-top:10px;
+    }
+    .kpi .box{
+      padding:12px;
+      border-radius:16px;
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,.03);
+    }
+    .kpi .box .v{font-size:18px; font-weight:700; margin:0}
+    .kpi .box .l{font-size:12px; margin:6px 0 0; color:var(--muted)}
+
+    .stage{
+      position:relative;
+      border-radius: 18px;
+      overflow:hidden;
+      border:1px solid var(--stroke);
+      background: rgba(0,0,0,.3);
+      min-height:420px;
+    }
+    .stage .mediaWrap{
+      position:relative;
+      width:100%;
+      aspect-ratio: 16/9;
+      background: rgba(0,0,0,.35);
+    }
+    video, .frameImg, .overlayImg, canvas.overlayCanvas{
+      position:absolute;
+      inset:0;
+      width:100%;
+      height:100%;
+      object-fit: contain;
+    }
+    .overlayImg, canvas.overlayCanvas{
+      opacity:.55;
+      mix-blend-mode: normal;
+      pointer-events:none;
+    }
+    .hud{
+      position:absolute;
+      left:12px; top:12px;
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      pointer-events:none;
+    }
+    .chip{
+      pointer-events:none;
+      font-size:11px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid var(--stroke);
+      background: rgba(0,0,0,.35);
+      backdrop-filter: blur(10px);
+      color:var(--text);
+    }
+    .chip.accent{border-color: rgba(214,255,0,.3); background: rgba(214,255,0,.10);}
+    .chip.cyan{border-color: rgba(103,232,249,.28); background: rgba(103,232,249,.10);}
+    .controls{
+      margin-top:12px;
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:10px;
+    }
+    .controls .line{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      justify-content:space-between;
+      flex-wrap:wrap;
+    }
+    input[type="range"]{
+      width:240px;
+      accent-color: var(--accent);
+    }
+    .switch{
+      display:flex; align-items:center; gap:10px;
+      padding:10px 12px;
+      border-radius:14px;
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,.03);
+    }
+    .switch input{transform: scale(1.15); accent-color: var(--accent);}
+    .small{font-size:12px}
+
+    /* Heatmap */
+    .mapWrap{
+      position:relative;
+      border-radius:18px;
+      overflow:hidden;
+      border:1px solid var(--stroke);
+      background: radial-gradient(600px 320px at 20% 10%, rgba(103,232,249,.08), transparent 60%),
+                  radial-gradient(600px 320px at 80% 30%, rgba(214,255,0,.08), transparent 60%),
+                  rgba(0,0,0,.28);
+      min-height:520px;
+    }
+    canvas#map{
+      width:100%;
+      height:520px;
+      display:block;
+    }
+    .mapLegend{
+      position:absolute;
+      right:12px; top:12px;
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      width:min(320px, 92%);
+    }
+    .legendCard{
+      padding:12px;
+      border-radius:16px;
+      border:1px solid var(--stroke);
+      background: rgba(0,0,0,.35);
+      backdrop-filter: blur(12px);
+    }
+    .legendTitle{
+      display:flex; justify-content:space-between; align-items:center;
+      margin-bottom:8px;
+    }
+    .legendTitle b{font-size:12px}
+    .legendTitle span{font-size:11px; color:var(--muted)}
+    .grad{
+      height:10px; border-radius:999px;
+      background: linear-gradient(90deg, rgba(33,243,155,.0), rgba(33,243,155,.55), rgba(214,255,0,.75), rgba(255,59,59,.85));
+      border:1px solid var(--stroke);
+    }
+    .list{
+      margin:10px 0 0;
+      padding:0;
+      list-style:none;
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+    }
+    .li{
+      padding:10px 10px;
+      border-radius:14px;
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,.03);
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      font-size:12px;
+    }
+    .tag{
+      padding:4px 8px; border-radius:999px;
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,.03);
+      color:var(--muted);
+      font-size:11px;
+    }
+    .tag.hot{border-color: rgba(255,59,59,.25); background: rgba(255,59,59,.08); color: rgba(255,200,200,.9);}
+    .tag.med{border-color: rgba(214,255,0,.25); background: rgba(214,255,0,.08); color: rgba(240,255,200,.95);}
+    .tag.low{border-color: rgba(33,243,155,.20); background: rgba(33,243,155,.06); color: rgba(200,255,240,.95);}
+
+    footer{
+      max-width:1180px;
+      width:100%;
+      margin:0 auto;
+      padding:10px 18px 18px;
+      color:var(--muted);
+      font-size:12px;
+      opacity:.85;
+    }
+    a{color:inherit}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="topbar">
+        <div class="brand">
+          <div class="logo"></div>
+          <div>
+            <h1>IntelliWaste</h1>
+            <p class="sub">Prototype UI — Segmentation + Heatmap</p>
+          </div>
+        </div>
+
+        <div class="nav" role="tablist" aria-label="Pages">
+          <button class="tab" id="tab-seg" role="tab" aria-selected="true" aria-controls="view-seg">
+            Segmentation
+            <span class="pill warn" id="segStatus">demo</span>
+          </button>
+          <button class="tab" id="tab-map" role="tab" aria-selected="false" aria-controls="view-map">
+            Heatmap
+            <span class="pill ok">ready</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <div class="views">
+        <!-- SEGMENTATION VIEW -->
+        <section class="view active" id="view-seg" aria-labelledby="tab-seg">
+          <div class="grid">
+            <div class="card">
+              <div class="hd">
+                <h2>Video Segmentation (UI Demo)</h2>
+                <div class="row">
+                  <button class="btn primary" id="btnLoadDemo">Load demo assets</button>
+                  <button class="btn ghost" id="btnClear">Clear</button>
+                </div>
+              </div>
+              <div class="bd">
+                <div class="stage">
+                  <div class="mediaWrap" id="mediaWrap">
+                    <!-- We keep both: video + frame image. We show one at a time. -->
+                    <video id="video" playsinline muted></video>
+                    <img id="frameImg" class="frameImg" alt="frame" />
+                    <img id="overlayImg" class="overlayImg" alt="overlay" />
+                    <canvas id="overlayCanvas" class="overlayCanvas"></canvas>
+
+                    <div class="hud">
+                      <div class="chip accent" id="chipMode">Mode: Demo frame</div>
+                      <div class="chip cyan" id="chipInfo">Overlay: ON</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="controls">
+                  <div class="line">
+                    <div class="row">
+                      <label class="switch small">
+                        <input type="checkbox" id="toggleOverlay" checked />
+                        Overlay
+                      </label>
+                      <label class="switch small">
+                        <input type="checkbox" id="toggleBoxes" />
+                        Boxes (JSON)
+                      </label>
+                      <label class="switch small">
+                        Opacity
+                        <input type="range" id="opacity" min="0" max="100" value="55" />
+                      </label>
+                    </div>
+
+                    <div class="row">
+                      <label class="btn">
+                        Load Video
+                        <input id="videoInput" type="file" accept="video/mp4,video/webm" style="display:none"/>
+                      </label>
+                      <label class="btn">
+                        Load Overlay Image
+                        <input id="overlayInput" type="file" accept="image/png,image/jpeg" style="display:none"/>
+                      </label>
+                      <label class="btn">
+                        Load JSON (detections)
+                        <input id="jsonInput" type="file" accept="application/json" style="display:none"/>
+                      </label>
+                    </div>
+                  </div>
+
+                  <div class="line">
+                    <div class="muted small" id="segNote">
+                      Demo varsayılan yollar: <b>Segmentation/frame_at_3s.jpg</b> + <b>Segmentation/frame_at_3s_overlay.jpg</b> (+ opsiyonel <b>Segmentation/single_frame_stats.json</b>)
+                    </div>
+                    <div class="muted small" id="segMsg">Ready.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <aside class="card">
+              <div class="hd">
+                <h2>Detections & Status</h2>
+                <span class="pill" id="runtimePill">Local UI</span>
+              </div>
+              <div class="bd">
+                <div class="kpi">
+                  <div class="box">
+                    <p class="v" id="kpiObjects">—</p>
+                    <p class="l">Objects shown</p>
+                  </div>
+                  <div class="box">
+                    <p class="v" id="kpiSource">—</p>
+                    <p class="l">Source</p>
+                  </div>
+                </div>
+
+                <div style="margin-top:12px; padding:12px; border-radius:16px; border:1px solid var(--stroke); background: rgba(255,255,255,.03);">
+                  <div class="muted small" style="margin-bottom:8px;">Pipeline (mentor view)</div>
+                  <div class="row" style="gap:8px">
+                    <span class="pill">Cloud Storage</span>
+                    <span class="pill">Cloud Functions</span>
+                    <span class="pill">Cloud Run / Vertex AI</span>
+                    <span class="pill">BigQuery</span>
+                    <span class="pill">Heatmap UI</span>
+                  </div>
+                  <div class="muted small" style="margin-top:10px; line-height:1.5">
+                    Bu ekran <b>input → inference → overlay</b> akışını gösterir. Yarın için hedef: UI akışı çok net ve şık olsun.
+                  </div>
+                </div>
+
+                <div style="margin-top:12px;">
+                  <div class="muted small" style="margin-bottom:8px;">Event log</div>
+                  <div id="log" style="display:flex; flex-direction:column; gap:8px;"></div>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- HEATMAP VIEW -->
+        <section class="view" id="view-map" aria-labelledby="tab-map">
+          <div class="grid">
+            <div class="card">
+              <div class="hd">
+                <h2>Heatmap (UI Demo)</h2>
+                <div class="row">
+                  <button class="btn primary" id="btnHeatDemo">Generate demo points</button>
+                  <button class="btn ghost" id="btnHeatClear">Clear</button>
+                </div>
+              </div>
+              <div class="bd">
+                <div class="mapWrap">
+                  <canvas id="map" width="1200" height="520"></canvas>
+
+                  <div class="mapLegend">
+                    <div class="legendCard">
+                      <div class="legendTitle">
+                        <b>Intensity</b>
+                        <span id="rangeLabel">Last 7 days</span>
+                      </div>
+                      <div class="grad"></div>
+                      <div class="row" style="margin-top:10px; justify-content:space-between;">
+                        <button class="btn" data-range="24h">24h</button>
+                        <button class="btn" data-range="7d">7d</button>
+                        <button class="btn" data-range="30d">30d</button>
+                      </div>
+                    </div>
+
+                    <div class="legendCard">
+                      <div class="legendTitle">
+                        <b>Hotspots</b>
+                        <span id="hotCount">0</span>
+                      </div>
+                      <ul class="list" id="hotList"></ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <aside class="card">
+              <div class="hd">
+                <h2>BigQuery-style Summary</h2>
+                <span class="pill ok">mock</span>
+              </div>
+              <div class="bd">
+                <div class="kpi">
+                  <div class="box">
+                    <p class="v" id="kpiBins">—</p>
+                    <p class="l">Bins reported</p>
+                  </div>
+                  <div class="box">
+                    <p class="v" id="kpiAlerts">—</p>
+                    <p class="l">Priority alerts</p>
+                  </div>
+                </div>
+
+                <div style="margin-top:12px; padding:12px; border-radius:16px; border:1px solid var(--stroke); background: rgba(255,255,255,.03);">
+                  <div class="muted small" style="margin-bottom:8px;">What mentor should see</div>
+                  <div class="muted small" style="line-height:1.55">
+                    <b>Segmentation events</b> (timestamp + bin_id + fill_level) → <b>BigQuery</b> → <b>Heatmap</b>.  
+                    Bu ekranda “data pipeline + UI output” net.
+                  </div>
+                </div>
+
+                <div style="margin-top:12px;">
+                  <div class="muted small" style="margin-bottom:8px;">Collection priority (mock)</div>
+                  <div id="priority" style="display:flex; flex-direction:column; gap:8px;"></div>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer>
+      Not: Bu sadece <b>prototype UI</b>. Yarınki toplantı için amaç: ürün akışını modern/şık şekilde göstermek.
+    </footer>
+  </div>
+
+  <script>
+    // ---------- tiny helpers ----------
+    const $ = (q, el=document) => el.querySelector(q);
+    const $$ = (q, el=document) => [...el.querySelectorAll(q)];
+    const now = () => new Date().toLocaleTimeString();
+
+    function log(msg, kind="info"){
+      const wrap = $("#log");
+      const node = document.createElement("div");
+      node.className = "li";
+      const tag = document.createElement("span");
+      tag.className = "tag " + (kind==="ok" ? "low" : kind==="warn" ? "med" : kind==="bad" ? "hot" : "");
+      tag.textContent = kind.toUpperCase();
+      const text = document.createElement("span");
+      text.innerHTML = `<span class="muted">${now()}</span> — ${msg}`;
+      node.appendChild(text);
+      node.appendChild(tag);
+      wrap.prepend(node);
+    }
+
+    // ---------- SPA transitions ----------
+    const tabSeg = $("#tab-seg");
+    const tabMap = $("#tab-map");
+    const viewSeg = $("#view-seg");
+    const viewMap = $("#view-map");
+
+    let current = "seg";
+
+    function switchTo(target){
+      if(target === current) return;
+
+      const fromView = current === "seg" ? viewSeg : viewMap;
+      const toView   = target === "seg" ? viewSeg : viewMap;
+
+      // tabs state
+      tabSeg.setAttribute("aria-selected", target==="seg" ? "true":"false");
+      tabMap.setAttribute("aria-selected", target==="map" ? "true":"false");
+
+      // animate
+      fromView.classList.remove("enter");
+      fromView.classList.add("leave");
+      toView.classList.remove("leave");
+      toView.classList.add("active","enter");
+
+      // after leave ends
+      const onEnd = () => {
+        fromView.classList.remove("active","leave");
+        fromView.removeEventListener("animationend", onEnd);
+      };
+      fromView.addEventListener("animationend", onEnd);
+
+      current = target;
+    }
+
+    tabSeg.addEventListener("click", () => switchTo("seg"));
+    tabMap.addEventListener("click", () => switchTo("map"));
+
+    // ---------- Segmentation UI ----------
+    const video = $("#video");
+    const frameImg = $("#frameImg");
+    const overlayImg = $("#overlayImg");
+    const overlayCanvas = $("#overlayCanvas");
+    const ctx = overlayCanvas.getContext("2d");
+
+    const toggleOverlay = $("#toggleOverlay");
+    const toggleBoxes = $("#toggleBoxes");
+    const opacity = $("#opacity");
+
+    const chipMode = $("#chipMode");
+    const chipInfo = $("#chipInfo");
+    const segMsg = $("#segMsg");
+    const segStatus = $("#segStatus");
+
+    const kpiObjects = $("#kpiObjects");
+    const kpiSource = $("#kpiSource");
+
+    let boxesData = null; // from JSON
+    let usingVideo = false;
+
+    function setMsg(s){ segMsg.textContent = s; }
+    function setMode(s){ chipMode.textContent = "Mode: " + s; }
+    function setOverlayLabel(s){ chipInfo.textContent = "Overlay: " + s; }
+
+    function resizeCanvasToMedia(){
+      const rect = overlayCanvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      overlayCanvas.width  = Math.max(1, Math.round(rect.width * dpr));
+      overlayCanvas.height = Math.max(1, Math.round(rect.height * dpr));
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+      drawBoxesIfNeeded();
+    }
+
+    window.addEventListener("resize", resizeCanvasToMedia);
+
+    function showVideoMode(){
+      usingVideo = true;
+      video.style.display = "block";
+      frameImg.style.display = "none";
+      setMode("Video");
+      kpiSource.textContent = "video";
+      segStatus.textContent = "video";
+      segStatus.className = "pill warn";
+    }
+
+    function showFrameMode(){
+      usingVideo = false;
+      video.pause();
+      video.removeAttribute("src");
+      video.load();
+      video.style.display = "none";
+      frameImg.style.display = "block";
+      setMode("Demo frame");
+      kpiSource.textContent = "frame";
+      segStatus.textContent = "demo";
+      segStatus.className = "pill warn";
+    }
+
+    function setOverlayOpacity(){
+      const o = Math.max(0, Math.min(100, Number(opacity.value))) / 100;
+      overlayImg.style.opacity = o;
+      overlayCanvas.style.opacity = o;
+    }
+    opacity.addEventListener("input", setOverlayOpacity);
+
+    toggleOverlay.addEventListener("change", () => {
+      const on = toggleOverlay.checked;
+      overlayImg.style.display = on ? "block" : "none";
+      overlayCanvas.style.display = on ? "block" : "none";
+      setOverlayLabel(on ? "ON" : "OFF");
+      drawBoxesIfNeeded();
+    });
+
+    toggleBoxes.addEventListener("change", () => {
+      drawBoxesIfNeeded();
+    });
+
+    function clearCanvas(){
+      const rect = overlayCanvas.getBoundingClientRect();
+      ctx.clearRect(0,0,rect.width,rect.height);
+    }
+
+    function drawBoxesIfNeeded(){
+      clearCanvas();
+      if(!toggleBoxes.checked) return;
+      if(!boxesData) return;
+
+      // We draw simple bounding boxes on top (mentor-friendly).
+      const rect = overlayCanvas.getBoundingClientRect();
+      const W = rect.width;
+      const H = rect.height;
+
+      // boxesData expected: { detections:[{label, score, box:{xmin,ymin,xmax,ymax}}], ... }
+      const dets = boxesData?.detections || [];
+      if(!dets.length){
+        kpiObjects.textContent = "0";
+        return;
+      }
+
+      // Because we use object-fit: contain, mapping is non-trivial.
+      // To keep it robust for demo, we assume overlays were produced for same displayed image
+      // and approximate by scaling to the container size directly.
+      // (For proper mapping later: compute contain-fit letterboxing offsets.)
+      ctx.save();
+      ctx.lineWidth = 2;
+      ctx.font = "12px ui-sans-serif";
+      ctx.textBaseline = "top";
+
+      let shown = 0;
+      for(const d of dets){
+        const b = d.box;
+        if(!b) continue;
+        // clamp
+        const x1 = Math.max(0, b.xmin);
+        const y1 = Math.max(0, b.ymin);
+        const x2 = Math.max(0, b.xmax);
+        const y2 = Math.max(0, b.ymax);
+
+        // We need the original image size to map correctly.
+        const imgEl = usingVideo ? null : frameImg;
+        const ow = imgEl?.naturalWidth || boxesData?.image_width || 1280;
+        const oh = imgEl?.naturalHeight || boxesData?.image_height || 720;
+
+        // contain fit mapping
+        const scale = Math.min(W/ow, H/oh);
+        const dispW = ow * scale;
+        const dispH = oh * scale;
+        const offX = (W - dispW) / 2;
+        const offY = (H - dispH) / 2;
+
+        const rx1 = offX + x1 * scale;
+        const ry1 = offY + y1 * scale;
+        const rw = (x2 - x1) * scale;
+        const rh = (y2 - y1) * scale;
+
+        // color
+        const isBag = (d.label || "").toLowerCase().includes("bag");
+        const stroke = isBag ? "rgba(33,243,155,.95)" : "rgba(214,255,0,.95)";
+        const fill = isBag ? "rgba(33,243,155,.10)" : "rgba(214,255,0,.10)";
+
+        ctx.strokeStyle = stroke;
+        ctx.fillStyle = fill;
+        ctx.fillRect(rx1, ry1, rw, rh);
+        ctx.strokeRect(rx1, ry1, rw, rh);
+
+        const label = `${d.label || "object"} ${(d.score!=null? (d.score*100).toFixed(0)+"%":"")}`.trim();
+        ctx.fillStyle = "rgba(0,0,0,.55)";
+        ctx.fillRect(rx1, Math.max(0, ry1-18), Math.min(rw, 220), 18);
+        ctx.fillStyle = stroke;
+        ctx.fillText(label, rx1 + 6, Math.max(0, ry1-16));
+        shown++;
+      }
+      ctx.restore();
+
+      kpiObjects.textContent = String(shown);
+    }
+
+    // Try load repo demo assets (your current folder structure)
+    async function loadDemo(){
+      showFrameMode();
+      setMsg("Loading demo assets…");
+
+      const framePath = "Segmentation/frame_at_3s.jpg";
+      const overlayPath = "Segmentation/frame_at_3s_overlay.jpg";
+      const jsonPath = "Segmentation/single_frame_stats.json";
+
+      frameImg.src = framePath;
+      overlayImg.src = overlayPath;
+
+      // If your overlay doesn't exist, still keep overlay off gracefully.
+      overlayImg.onerror = () => {
+        log("Overlay image not found (frame_at_3s_overlay.jpg). You can still demo boxes with JSON.", "warn");
+        setMsg("Overlay image not found. Use JSON boxes or upload overlay.");
+      };
+
+      frameImg.onload = () => {
+        setMsg("Demo frame loaded.");
+        log("Demo frame loaded.", "ok");
+        resizeCanvasToMedia();
+        drawBoxesIfNeeded();
+      };
+
+      // optional JSON
+      try{
+        const res = await fetch(jsonPath, {cache:"no-store"});
+        if(!res.ok) throw new Error("JSON not found");
+        boxesData = await res.json();
+        // attach image size to help mapping (optional)
+        boxesData.image_width = frameImg.naturalWidth || 1280;
+        boxesData.image_height = frameImg.naturalHeight || 720;
+        log("Loaded demo detections JSON (single_frame_stats.json). Toggle 'Boxes (JSON)' to show.", "ok");
+      }catch(e){
+        boxesData = null;
+        log("Demo JSON not found. (single_frame_stats.json) — optional.", "warn");
+      }
+
+      kpiObjects.textContent = "—";
+      kpiSource.textContent = "frame";
+      setOverlayOpacity();
+      setOverlayLabel(toggleOverlay.checked ? "ON" : "OFF");
+    }
+
+    $("#btnLoadDemo").addEventListener("click", loadDemo);
+
+    $("#btnClear").addEventListener("click", () => {
+      boxesData = null;
+      frameImg.removeAttribute("src");
+      overlayImg.removeAttribute("src");
+      clearCanvas();
+      kpiObjects.textContent = "—";
+      kpiSource.textContent = "—";
+      setMsg("Cleared.");
+      log("Cleared segmentation view.", "info");
+    });
+
+    // File inputs
+    $("#videoInput").addEventListener("change", (e) => {
+      const f = e.target.files?.[0];
+      if(!f) return;
+      showVideoMode();
+      const url = URL.createObjectURL(f);
+      video.src = url;
+      video.controls = true;
+      video.play().catch(()=>{});
+      setMsg("Video loaded. (Overlay demo is independent — upload overlay image/JSON)");
+      log(`Loaded video: ${f.name}`, "ok");
+      resizeCanvasToMedia();
+    });
+
+    $("#overlayInput").addEventListener("change", (e) => {
+      const f = e.target.files?.[0];
+      if(!f) return;
+      const url = URL.createObjectURL(f);
+      overlayImg.src = url;
+      toggleOverlay.checked = true;
+      overlayImg.style.display = "block";
+      overlayCanvas.style.display = "block";
+      setOverlayOpacity();
+      setMsg("Overlay image loaded.");
+      log(`Loaded overlay image: ${f.name}`, "ok");
+    });
+
+    $("#jsonInput").addEventListener("change", async (e) => {
+      const f = e.target.files?.[0];
+      if(!f) return;
+      try{
+        const txt = await f.text();
+        boxesData = JSON.parse(txt);
+        // if image dims missing, try infer
+        boxesData.image_width = boxesData.image_width || frameImg.naturalWidth || 1280;
+        boxesData.image_height = boxesData.image_height || frameImg.naturalHeight || 720;
+        toggleBoxes.checked = true;
+        resizeCanvasToMedia();
+        drawBoxesIfNeeded();
+        setMsg("JSON loaded. Boxes overlay ready.");
+        log(`Loaded detections JSON: ${f.name}`, "ok");
+      }catch(err){
+        log("Invalid JSON file.", "bad");
+        setMsg("JSON parse error.");
+      }
+    });
+
+    // Make “Load Video / Load Overlay / Load JSON” buttons open file pickers
+    $$("label.btn").forEach(lbl => {
+      lbl.addEventListener("click", () => {
+        const inp = lbl.querySelector("input");
+        if(inp) inp.click();
+      });
+    });
+
+    // initial state
+    showFrameMode();
+    setOverlayOpacity();
+    setOverlayLabel("ON");
+    log("UI ready. Click 'Load demo assets' for instant demo.", "ok");
+    setMsg("Ready.");
+    setTimeout(resizeCanvasToMedia, 50);
+
+    // ---------- Heatmap (canvas demo) ----------
+    const mapCanvas = $("#map");
+    const mctx = mapCanvas.getContext("2d");
+    const rangeLabel = $("#rangeLabel");
+    const hotList = $("#hotList");
+    const hotCount = $("#hotCount");
+    const kpiBins = $("#kpiBins");
+    const kpiAlerts = $("#kpiAlerts");
+    const priority = $("#priority");
+
+    let heatPoints = []; // {x,y,intensity}
+    let range = "7d";
+
+    function rand(n){ return Math.random()*n; }
+
+    function drawMapBase(){
+      const w = mapCanvas.width, h = mapCanvas.height;
+      mctx.clearRect(0,0,w,h);
+
+      // background grid "map"
+      mctx.fillStyle = "rgba(255,255,255,.03)";
+      mctx.fillRect(0,0,w,h);
+
+      // roads-ish
+      mctx.save();
+      mctx.globalAlpha = 0.25;
+      mctx.strokeStyle = "rgba(255,255,255,.12)";
+      mctx.lineWidth = 2;
+      for(let i=0;i<9;i++){
+        const y = (i+1)*(h/10);
+        mctx.beginPath(); mctx.moveTo(0,y); mctx.lineTo(w,y); mctx.stroke();
+      }
+      for(let i=0;i<11;i++){
+        const x = (i+1)*(w/12);
+        mctx.beginPath(); mctx.moveTo(x,0); mctx.lineTo(x,h); mctx.stroke();
+      }
+      mctx.restore();
+
+      // fake districts labels
+      mctx.save();
+      mctx.fillStyle = "rgba(255,255,255,.18)";
+      mctx.font = "12px ui-sans-serif";
+      mctx.fillText("Zone A", 22, 26);
+      mctx.fillText("Zone B", w-82, 38);
+      mctx.fillText("Zone C", 22, h-24);
+      mctx.restore();
+    }
+
+    function drawHeat(points){
+      const w = mapCanvas.width, h = mapCanvas.height;
+      // draw intensity blobs
+      mctx.save();
+      mctx.globalCompositeOperation = "lighter";
+
+      for(const p of points){
+        const r = 42 + p.intensity*42;
+        const g = mctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
+        g.addColorStop(0, `rgba(33,243,155,${0.12 + p.intensity*0.18})`);
+        g.addColorStop(0.55, `rgba(214,255,0,${0.08 + p.intensity*0.16})`);
+        g.addColorStop(1, `rgba(255,59,59,0)`);
+        mctx.fillStyle = g;
+        mctx.filter = "blur(12px)";
+        mctx.beginPath();
+        mctx.arc(p.x, p.y, r, 0, Math.PI*2);
+        mctx.fill();
+      }
+      mctx.filter = "none";
+      mctx.restore();
+
+      // pins
+      mctx.save();
+      for(const p of points){
+        mctx.fillStyle = "rgba(255,255,255,.65)";
+        mctx.beginPath(); mctx.arc(p.x, p.y, 3.5, 0, Math.PI*2); mctx.fill();
+      }
+      mctx.restore();
+    }
+
+    function renderHeatmap(){
+      drawMapBase();
+      drawHeat(heatPoints);
+
+      // Right side lists (mock)
+      const sorted = [...heatPoints].sort((a,b)=>b.intensity-a.intensity);
+      hotList.innerHTML = "";
+      const top = sorted.slice(0,4);
+
+      for(let i=0;i<top.length;i++){
+        const p = top[i];
+        const li = document.createElement("li");
+        li.className = "li";
+        const left = document.createElement("span");
+        left.textContent = `Bin #${100+i} — Zone ${i===0?"B":i===1?"A":i===2?"C":"A"}`;
+        const t = document.createElement("span");
+        t.className = "tag " + (p.intensity>0.75 ? "hot" : p.intensity>0.45 ? "med" : "low");
+        t.textContent = p.intensity>0.75 ? "HIGH" : p.intensity>0.45 ? "MED" : "LOW";
+        li.appendChild(left); li.appendChild(t);
+        hotList.appendChild(li);
+      }
+      hotCount.textContent = String(top.length);
+
+      // KPIs mock
+      kpiBins.textContent = String(heatPoints.length || 0);
+      const alerts = heatPoints.filter(p=>p.intensity>0.70).length;
+      kpiAlerts.textContent = String(alerts);
+
+      // Priority list
+      priority.innerHTML = "";
+      const pr = sorted.slice(0,5);
+      pr.forEach((p, idx)=>{
+        const node = document.createElement("div");
+        node.className = "li";
+        const label = document.createElement("span");
+        label.textContent = `#${idx+1} — Bin ${200+idx} pickup`;
+        const tg = document.createElement("span");
+        tg.className = "tag " + (p.intensity>0.75 ? "hot" : p.intensity>0.45 ? "med" : "low");
+        tg.textContent = `${Math.round(p.intensity*100)}%`;
+        node.appendChild(label);
+        node.appendChild(tg);
+        priority.appendChild(node);
+      });
+    }
+
+    function genDemoPoints(){
+      heatPoints = [];
+      const w = mapCanvas.width, h = mapCanvas.height;
+
+      // clusters
+      const clusters = [
+        {cx: w*0.25, cy: h*0.35, n: 7, base: 0.35},
+        {cx: w*0.72, cy: h*0.32, n: 9, base: 0.55},
+        {cx: w*0.58, cy: h*0.72, n: 6, base: 0.45},
+      ];
+      for(const c of clusters){
+        for(let i=0;i<c.n;i++){
+          const x = c.cx + (rand(1)-0.5)*220;
+          const y = c.cy + (rand(1)-0.5)*160;
+          const intensity = Math.min(1, Math.max(0.08, c.base + (Math.random()*0.5-0.2)));
+          heatPoints.push({x:Math.max(18,Math.min(w-18,x)), y:Math.max(18,Math.min(h-18,y)), intensity});
+        }
+      }
+
+      renderHeatmap();
+    }
+
+    $("#btnHeatDemo").addEventListener("click", () => {
+      genDemoPoints();
+    });
+
+    $("#btnHeatClear").addEventListener("click", () => {
+      heatPoints = [];
+      renderHeatmap();
+    });
+
+    $$(".mapLegend .btn").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        range = btn.dataset.range;
+        rangeLabel.textContent = range==="24h" ? "Last 24 hours" : range==="30d" ? "Last 30 days" : "Last 7 days";
+        // For demo: re-generate to simulate filtering
+        genDemoPoints();
+      });
+    });
+
+    // initial heatmap render
+    renderHeatmap();
+  </script>
+</body>
+</html>
